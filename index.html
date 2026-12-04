@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <title>Monitoring Angsuran AO</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Aplikasi monitoring pembayaran angsuran debitur untuk Account Officer">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Monitoring AO">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ======================= LOGIN ======================= -->
+<section id="view-login" class="view" hidden>
+  <div class="login-wrap">
+    <img src="icons/icon-192.png" alt="" class="logo" width="84" height="84">
+    <h1>Monitoring Angsuran</h1>
+    <p class="muted center">Aplikasi Account Officer</p>
+
+    <form id="login-form" autocomplete="on" novalidate>
+      <label class="field">
+        <span>NIP</span>
+        <input id="login-nip" name="username" type="text" inputmode="text" autocomplete="username"
+               autocapitalize="none" autocorrect="off" placeholder="Masukkan NIP" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <div class="pw-wrap">
+          <input id="login-pw" name="password" type="password" autocomplete="current-password"
+                 placeholder="Masukkan password" required>
+          <button type="button" class="pw-toggle" data-toggle="login-pw" aria-label="Tampilkan password">Lihat</button>
+        </div>
+      </label>
+      <p id="login-error" class="error" role="alert" hidden></p>
+      <button id="login-btn" class="btn btn-primary btn-block" type="submit">Masuk</button>
+    </form>
+
+    <p class="muted small center">Password awal = NIP Anda. Segera ubah setelah login pertama.</p>
+    <div id="install-login" class="install-box" hidden></div>
+  </div>
+</section>
+
+<!-- ======================= BERANDA ======================= -->
+<section id="view-home" class="view" hidden>
+  <header class="topbar">
+    <div class="who">
+      <div class="who-name" id="ao-nama">-</div>
+      <div class="who-sub" id="ao-cabang">-</div>
+    </div>
+    <div class="top-actions">
+      <button class="icon-btn" id="btn-refresh" aria-label="Muat ulang data" title="Muat ulang">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-pw" aria-label="Ubah password" title="Ubah password">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6l7-3z"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-logout" aria-label="Keluar" title="Logout">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div id="offline-bar" class="banner warn" hidden></div>
+  <div id="install-home" class="install-box" hidden></div>
+
+  <main class="content">
+    <div class="summary">
+      <div class="tile"><div class="tile-num" id="s-total">0</div><div class="tile-lbl">Total Debitur</div></div>
+      <div class="tile ok"><div class="tile-num" id="s-sudah">0</div><div class="tile-lbl">Sudah Dimonitor</div></div>
+      <div class="tile bad"><div class="tile-num" id="s-belum">0</div><div class="tile-lbl">Belum Dimonitor</div></div>
+    </div>
+    <div class="progress" aria-hidden="true"><div id="s-bar"></div></div>
+    <div class="progress-txt muted small" id="s-pct">Progres monitoring bulan ini: 0%</div>
+
+    <div class="searchbar">
+      <input id="search" type="search" placeholder="Cari nama debitur / no. rekening" autocomplete="off">
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip active" data-f="semua">Semua</button>
+      <button class="chip" data-f="belum">Belum</button>
+      <button class="chip" data-f="sudah">Sudah</button>
+      <button class="chip" data-f="bisa">Bisa dihubungi</button>
+      <button class="chip" data-f="tidak">Tidak bisa</button>
+    </div>
+
+    <div id="list" class="list"></div>
+    <button id="btn-more" class="btn btn-ghost btn-block" hidden>Tampilkan lebih banyak</button>
+    <div id="empty" class="empty" hidden></div>
+  </main>
+</section>
+
+<!-- ======================= FORM ======================= -->
+<section id="view-form" class="view" hidden>
+  <header class="topbar">
+    <button class="icon-btn" id="btn-back" aria-label="Kembali">
+      <svg viewBox="0 0 24 24" width="24" height="24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div class="who"><div class="who-name">Input Monitoring</div></div>
+  </header>
+
+  <main class="content form-content">
+    <div class="card ident">
+      <div class="ident-name" id="f-nama"></div>
+      <dl>
+        <div><dt>No. Rekening</dt><dd id="f-rek" class="mono"></dd></div>
+        <div><dt>Saldo</dt><dd id="f-nom"></dd></div>
+        <div><dt>Tgl Jatuh Tempo</dt><dd id="f-tgl"></dd></div>
+        <div><dt>No. HP</dt><dd id="f-hp"></dd></div>
+      </dl>
+      <div id="f-last" class="last-info" hidden></div>
+    </div>
+
+    <form id="mon-form" novalidate>
+      <label class="field">
+        <span>Hasil Monitoring <b class="req">*</b></span>
+        <select id="f-hasil" required>
+          <option value="">-- Pilih hasil --</option>
+          <option value="Bisa dihubungi">Bisa dihubungi</option>
+          <option value="Tidak bisa dihubungi">Tidak bisa dihubungi</option>
+        </select>
+        <small class="err" id="e-hasil" hidden></small>
+      </label>
+
+      <label class="field" id="wrap-tgl">
+        <span>Tanggal Komitmen Bayar <b class="req" id="req-tgl" hidden>*</b></span>
+        <input id="f-tgl-komit" type="date" disabled>
+        <small class="hint" id="h-tgl">Pilih hasil monitoring terlebih dahulu.</small>
+        <small class="err" id="e-tgl" hidden></small>
+      </label>
+
+      <label class="field">
+        <span>Keterangan Hasil Monitoring <b class="req">*</b></span>
+        <textarea id="f-ket" rows="5" maxlength="1000"
+          placeholder="Jelaskan hasil komunikasi, kendala debitur, atau tindak lanjut..."></textarea>
+        <div class="counter"><span id="f-count">0</span>/1000</div>
+        <small class="err" id="e-ket" hidden></small>
+      </label>
+
+      <div class="spacer"></div>
+      <div class="sticky-action">
+        <button id="btn-save" type="submit" class="btn btn-primary btn-block">
+          <span class="btn-label">Simpan</span><span class="spinner" hidden></span>
+        </button>
+      </div>
+    </form>
+  </main>
+</section>
+
+<!-- ======================= MODAL UBAH PASSWORD ======================= -->
+<div id="modal-pw" class="modal" hidden>
+  <div class="modal-card">
+    <h2>Ubah Password</h2>
+    <form id="pw-form" novalidate>
+      <label class="field"><span>Password lama</span><input id="pw-old" type="password" autocomplete="current-password"></label>
+      <label class="field"><span>Password baru (min. 6 karakter)</span><input id="pw-new" type="password" autocomplete="new-password"></label>
+      <label class="field"><span>Ulangi password baru</span><input id="pw-new2" type="password" autocomplete="new-password"></label>
+      <p id="pw-error" class="error" hidden></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" id="pw-cancel">Batal</button>
+        <button type="submit" class="btn btn-primary" id="pw-save">Simpan</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
